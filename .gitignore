@@ -1,0 +1,21 @@
+# Maven
+**/target/
+
+# IDEs
+.idea/
+.vscode/
+.settings/
+.classpath
+.project
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+hs_err_pid*
+replay_pid*
+
+# Local env
+.env

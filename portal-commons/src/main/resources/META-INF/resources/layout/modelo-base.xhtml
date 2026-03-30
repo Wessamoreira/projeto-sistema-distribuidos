@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:ui="jakarta.faces.facelets">
+
+<h:head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>#{empty tituloDocumento ? 'Portal Acadêmico' : tituloDocumento}</title>
+    <h:outputStylesheet library="layout" name="portal-layout.css"/>
+</h:head>
+
+<h:body styleClass="#{empty temaPagina ? 'tema-administrativo' : temaPagina} #{mostrarMenuLateral eq false ? 'sem-menu-lateral' : ''} #{empty classeLayout ? '' : classeLayout}">
+    <header class="layout-topo">
+        <ui:include src="/layout/cabecalho.xhtml"/>
+    </header>
+
+    <ui:fragment rendered="#{mostrarMenuLateral ne false}">
+        <aside class="layout-lateral">
+            <ui:include src="/layout/menu-lateral.xhtml"/>
+        </aside>
+    </ui:fragment>
+
+    <main class="layout-principal">
+        <ui:fragment rendered="#{mostrarHeroi ne false}">
+            <section class="hero-pagina">
+                <div>
+                    <span class="hero-etiqueta">#{empty rotuloPagina ? 'Portal acadêmico' : rotuloPagina}</span>
+                    <h1>#{empty tituloPagina ? 'Portal Acadêmico' : tituloPagina}</h1>
+                    <p>#{empty subtituloPagina ? 'Operação acadêmica com navegação integrada entre os portais.' : subtituloPagina}</p>
+                </div>
+
+                <ui:fragment rendered="#{mostrarResumoHeroi ne false}">
+                    <div class="hero-resumo">
+                        <span class="hero-chip">Ambiente integrado</span>
+                        <span class="hero-chip hero-chip-secundario">#{empty resumoPagina ? 'Pronto para demonstração' : resumoPagina}</span>
+                    </div>
+                </ui:fragment>
+            </section>
+        </ui:fragment>
+
+        <ui:fragment rendered="#{mostrarMigalhas ne false}">
+            <section class="migalhas-area">
+                <ui:insert name="migalhas">
+                    <div class="migalhas-cartao trilha-migalhas">
+                        <a href="http://localhost:8083/acesso.xhtml">Portais</a>
+                        <span class="separador">/</span>
+                        <span class="item-atual">#{empty tituloPagina ? 'Portal Acadêmico' : tituloPagina}</span>
+                    </div>
+                </ui:insert>
+            </section>
+        </ui:fragment>
+
+        <ui:insert name="conteudo"/>
+    </main>
+
+    <ui:fragment rendered="#{mostrarRodape ne false}">
+        <footer class="layout-rodape">
+            <ui:include src="/layout/rodape.xhtml"/>
+        </footer>
+    </ui:fragment>
+</h:body>
+
+</html>

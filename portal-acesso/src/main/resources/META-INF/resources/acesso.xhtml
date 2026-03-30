@@ -1,0 +1,64 @@
+<ui:composition template="/layout/modelo-base.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="jakarta.faces.facelets">
+
+    <ui:param name="tituloDocumento" value="Portal de Acesso"/>
+    <ui:param name="tituloPagina" value="Portal de Acesso"/>
+    <ui:param name="menuAtivo" value="acesso"/>
+    <ui:param name="temaPagina" value="tema-acesso"/>
+    <ui:param name="mostrarMenuLateral" value="false"/>
+    <ui:param name="mostrarHeroi" value="false"/>
+    <ui:param name="mostrarMigalhas" value="false"/>
+    <ui:param name="classeLayout" value="layout-centralizado"/>
+
+    <ui:define name="conteudo">
+        <h:form id="formAcesso" styleClass="formulario-acesso">
+            <p:growl id="mensagens" showDetail="true" life="5000"/>
+
+            <div class="painel-login" style="max-width: 420px; width: 100%; margin: 0 auto;">
+                <section class="cartao-sistema cartao-destaque painel-login-cartao">
+                    <div class="secao-topo">
+                        <div>
+                            <h2>Login</h2>
+                            <p>Entre com seu usuário para acessar somente o portal liberado para o seu perfil.</p>
+                        </div>
+                        <span class="etiqueta-secao">Entrada segura</span>
+                    </div>
+
+                    <div class="grade-formulario">
+                        <div class="campo-bloco">
+                            <label>Login</label>
+                            <p:inputText value="#{autenticacaoBean.login}"
+                                         placeholder="Digite seu login"
+                                         required="true"
+                                         requiredMessage="Informe o login."/>
+                        </div>
+
+                        <div class="campo-bloco">
+                            <label>Senha</label>
+                            <p:password value="#{autenticacaoBean.senha}"
+                                        feedback="false"
+                                        toggleMask="true"
+                                        placeholder="Digite sua senha"
+                                        required="true"
+                                        requiredMessage="Informe a senha."/>
+                        </div>
+                    </div>
+
+                    <div class="acoes-formulario">
+                        <p:commandButton value="Entrar"
+                                         action="#{autenticacaoBean.entrar}"
+                                         process="@form"
+                                         update="@form"
+                                         styleClass="botao-primario"/>
+                        <p:commandButton value="Limpar"
+                                         type="reset"
+                                         styleClass="botao-secundario"/>
+                    </div>
+                </section>
+            </div>
+        </h:form>
+    </ui:define>
+</ui:composition>

@@ -1,0 +1,202 @@
+<ui:composition template="/layout/modelo-base.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="jakarta.faces.facelets">
+
+    <f:metadata>
+        <f:viewAction action="#{controleAcessoBean.garantirAluno}"/>
+        <f:viewAction action="#{alunoBean.prepararAlunoAutenticado}"/>
+    </f:metadata>
+
+    <ui:param name="tituloDocumento" value="Portal do Aluno - Boletim"/>
+    <ui:param name="tituloPagina" value="Portal do Aluno"/>
+    <ui:param name="rotuloPagina" value="Consulta acadêmica"/>
+    <ui:param name="subtituloPagina" value="Consulte as matérias vinculadas a todas as suas turmas e acompanhe A1, A2 e média final."/>
+    <ui:param name="resumoPagina" value="Boletim da turma"/>
+    <ui:param name="menuAtivo" value="aluno"/>
+    <ui:param name="temaPagina" value="tema-aluno"/>
+
+    <ui:define name="migalhas">
+        <div class="migalhas-cartao trilha-migalhas">
+            <a href="http://localhost:8083/acesso.xhtml">Portais</a>
+            <span class="separador">/</span>
+            <span class="item-atual">Aluno</span>
+        </div>
+    </ui:define>
+
+    <ui:define name="conteudo">
+        <h:form id="formAluno">
+            <p:growl id="mensagens" showDetail="true" life="5000"/>
+
+            <section class="cartao-sistema">
+                <div class="secao-topo">
+                    <div>
+                        <h2>Aluno autenticado</h2>
+                        <p>Ao entrar pelo portal de acesso, o sistema abre automaticamente a visão acadêmica do próprio aluno.</p>
+                    </div>
+                    <span class="etiqueta-secao">Perfil</span>
+                </div>
+
+                <div class="lista-detalhes">
+                    <div class="item-detalhe">
+                        <span>Aluno</span>
+                        <strong>#{alunoBean.descricaoAlunoAutenticado}</strong>
+                    </div>
+                    <div class="item-detalhe">
+                        <span>Turmas</span>
+                        <strong>#{alunoBean.nomeTurmaAluno}</strong>
+                    </div>
+                </div>
+
+                <div class="acoes-formulario">
+                    <p:commandButton value="Atualizar boletim"
+                                     action="#{alunoBean.consultarBoletim}"
+                                     update="@form"
+                                     styleClass="botao-neutro"/>
+                </div>
+            </section>
+
+            <h:panelGroup rendered="#{alunoBean.alunoSelecionado}">
+                <div class="grade-conteudo grade-dupla">
+                    <section class="cartao-sistema">
+                        <div class="secao-topo">
+                            <div>
+                                <h2>Dados do aluno</h2>
+                                <p>Informações acadêmicas e cadastrais vinculadas ao aluno.</p>
+                            </div>
+                            <span class="etiqueta-secao">Identificação</span>
+                        </div>
+
+                        <div class="lista-detalhes">
+                            <div class="item-detalhe">
+                                <span>Nome</span>
+                                <strong>#{alunoBean.alunoEncontrado.nome}</strong>
+                            </div>
+                            <div class="item-detalhe">
+                                <span>Matrícula</span>
+                                <strong>#{alunoBean.alunoEncontrado.matricula}</strong>
+                            </div>
+                            <div class="item-detalhe">
+                                <span>Email</span>
+                                <strong>#{alunoBean.alunoEncontrado.email}</strong>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="cartao-sistema cartao-destaque">
+                        <div class="secao-topo">
+                            <div>
+                                <h2>Média geral</h2>
+                            <p>Média calculada a partir das matérias de todas as turmas do aluno que já possuem A1 e A2 lançadas.</p>
+                            </div>
+                            <span class="etiqueta-secao">Resumo</span>
+                        </div>
+
+                        <div class="valor-grande">#{alunoBean.mediaGeral}</div>
+                        <p class="texto-apoio">Situação consolidada: #{alunoBean.getSituacao(alunoBean.mediaGeral)}</p>
+                    </section>
+                </div>
+
+                <section class="cartao-sistema">
+                    <div class="secao-topo">
+                        <div>
+                            <h2>Matérias vinculadas às turmas</h2>
+                            <p>Estas disciplinas vêm do portal administrativo e podem ser abertas individualmente para ver as notas.</p>
+                        </div>
+                        <span class="etiqueta-secao">Grade</span>
+                    </div>
+
+                    <h:panelGroup rendered="#{empty alunoBean.materiasVinculadas}">
+                        <p>Nenhuma matéria vinculada às turmas do aluno.</p>
+                    </h:panelGroup>
+
+                    <h:panelGroup rendered="#{not empty alunoBean.materiasVinculadas}">
+                        <div class="grade-conteudo grade-tripla">
+                            <ui:repeat value="#{alunoBean.materiasVinculadas}" var="materia">
+                                <article class="cartao-sistema #{alunoBean.alocacaoIdSelecionada eq materia.alocacaoId ? 'cartao-destaque' : ''}">
+                                    <div class="secao-topo">
+                                        <div>
+                                            <h2>#{materia.materia}</h2>
+                                            <p>#{materia.turma}</p>
+                                        </div>
+                                        <span class="etiqueta-secao">#{materia.diaSemana}</span>
+                                    </div>
+
+                                    <div class="lista-detalhes">
+                                        <div class="item-detalhe">
+                                            <span>Professor</span>
+                                            <strong>#{materia.professor}</strong>
+                                        </div>
+                                        <div class="item-detalhe">
+                                            <span>Situação</span>
+                                            <strong>#{alunoBean.getSituacao(materia.mediaFinal)}</strong>
+                                        </div>
+                                    </div>
+
+                                    <div class="acoes-formulario">
+                                        <p:commandButton value="Abrir notas"
+                                                         action="#{alunoBean.abrirMateria(materia.alocacaoId)}"
+                                                         process="@this"
+                                                         update=":formAluno:mensagens :formAluno:dialogNotas"
+                                                         oncomplete="PF('dialogoNotasAluno').show()"
+                                                         styleClass="#{alunoBean.alocacaoIdSelecionada eq materia.alocacaoId ? 'botao-secundario' : 'botao-neutro'}"/>
+                                    </div>
+                                </article>
+                            </ui:repeat>
+                        </div>
+                    </h:panelGroup>
+                </section>
+
+                <p:dialog id="dialogNotas"
+                          widgetVar="dialogoNotasAluno"
+                          header="Notas da disciplina"
+                          modal="true"
+                          appendTo="@(body)"
+                          responsive="true"
+                          width="720"
+                          closable="true">
+                    <h:panelGroup rendered="#{alunoBean.materiaSelecionada ne null}">
+                        <section class="cartao-sistema">
+                            <div class="secao-topo">
+                                <div>
+                                    <h2>Detalhe da disciplina</h2>
+                                    <p>#{alunoBean.materiaSelecionada.materia} - #{alunoBean.materiaSelecionada.turma}</p>
+                                </div>
+                                <span class="etiqueta-secao">Notas</span>
+                            </div>
+
+                            <div class="lista-detalhes">
+                                <div class="item-detalhe">
+                                    <span>Dia</span>
+                                    <strong>#{alunoBean.materiaSelecionada.diaSemana}</strong>
+                                </div>
+                                <div class="item-detalhe">
+                                    <span>Professor</span>
+                                    <strong>#{alunoBean.materiaSelecionada.professor}</strong>
+                                </div>
+                                <div class="item-detalhe">
+                                    <span>A1</span>
+                                    <strong>#{empty alunoBean.materiaSelecionada.a1 ? 'Ainda não lançada' : alunoBean.materiaSelecionada.a1}</strong>
+                                </div>
+                                <div class="item-detalhe">
+                                    <span>A2</span>
+                                    <strong>#{empty alunoBean.materiaSelecionada.a2 ? 'Ainda não lançada' : alunoBean.materiaSelecionada.a2}</strong>
+                                </div>
+                                <div class="item-detalhe">
+                                    <span>Média final</span>
+                                    <strong>#{empty alunoBean.materiaSelecionada.mediaFinal ? 'Aguardando fechamento' : alunoBean.materiaSelecionada.mediaFinal}</strong>
+                                </div>
+                                <div class="item-detalhe">
+                                    <span>Situação</span>
+                                    <strong>#{alunoBean.getSituacao(alunoBean.materiaSelecionada.mediaFinal)}</strong>
+                                </div>
+                            </div>
+                        </section>
+                    </h:panelGroup>
+                </p:dialog>
+            </h:panelGroup>
+        </h:form>
+    </ui:define>
+</ui:composition>

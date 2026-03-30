@@ -1,0 +1,209 @@
+<ui:composition template="/layout/modelo-base.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:pt="jakarta.faces.passthrough"
+                xmlns:ui="jakarta.faces.facelets">
+
+    <f:metadata>
+        <f:viewAction action="#{controleAcessoBean.garantirProfessor}"/>
+        <f:viewAction action="#{professorBean.prepararProfessorAutenticado}"/>
+    </f:metadata>
+
+    <ui:param name="tituloDocumento" value="Portal do Professor - Diário Acadêmico"/>
+    <ui:param name="tituloPagina" value="Portal do Professor"/>
+    <ui:param name="rotuloPagina" value="Diário acadêmico"/>
+    <ui:param name="subtituloPagina" value="Consulte suas turmas e disciplinas e registre A1 e A2 para cada aluno."/>
+    <ui:param name="resumoPagina" value="Lançamento de notas"/>
+    <ui:param name="menuAtivo" value="professor"/>
+    <ui:param name="temaPagina" value="tema-professor"/>
+
+    <ui:define name="migalhas">
+        <div class="migalhas-cartao trilha-migalhas">
+            <a href="http://localhost:8083/acesso.xhtml">Portais</a>
+            <span class="separador">/</span>
+            <span class="item-atual">Professor</span>
+        </div>
+    </ui:define>
+
+    <ui:define name="conteudo">
+        <h:form id="formProfessor">
+            <p:growl id="mensagens" showDetail="true" life="5000"/>
+
+            <section class="cartao-sistema">
+                    <div class="secao-topo">
+                        <div>
+                            <h2>Professor autenticado</h2>
+                            <p>O portal apresenta apenas as turmas e disciplinas vinculadas ao seu perfil.</p>
+                        </div>
+                        <span class="etiqueta-secao">Identidade</span>
+                </div>
+
+                <div class="lista-detalhes">
+                    <div class="item-detalhe">
+                        <span>Professor</span>
+                        <strong>#{professorBean.descricaoProfessorAutenticado}</strong>
+                    </div>
+                    <div class="item-detalhe">
+                        <span>Turmas/disciplina atribuídas</span>
+                        <strong>#{professorBean.alocacoesProfessor.size()}</strong>
+                    </div>
+                </div>
+            </section>
+
+            <h:panelGroup rendered="#{empty professorBean.alocacoesProfessor}">
+                <section class="cartao-sistema cartao-vazio">
+                    <div class="secao-topo">
+                        <div>
+                            <h2>Nenhuma atribuição encontrada</h2>
+                            <p>Cadastre a alocação no portal administrativo para liberar a agenda do professor.</p>
+                        </div>
+                        <span class="etiqueta-secao">Sem agenda</span>
+                    </div>
+                </section>
+            </h:panelGroup>
+
+            <h:panelGroup rendered="#{not empty professorBean.alocacoesProfessor}">
+                <section class="cartao-sistema">
+                    <div class="secao-topo">
+                        <div>
+                            <h2>Minhas turmas e matérias</h2>
+                            <p>Cada cartão representa uma turma e disciplina sob sua responsabilidade.</p>
+                        </div>
+                        <span class="etiqueta-secao">Agenda</span>
+                    </div>
+
+                    <div class="grade-conteudo grade-tripla">
+                        <ui:repeat value="#{professorBean.alocacoesProfessor}" var="alocacao">
+                            <article class="cartao-sistema #{professorBean.alocacaoIdSelecionada eq alocacao.id ? 'cartao-destaque' : ''}">
+                                <div class="secao-topo">
+                                    <div>
+                                        <h2>#{alocacao.materiaNome}</h2>
+                                        <p>#{alocacao.turmaNome}</p>
+                                    </div>
+                                    <span class="etiqueta-secao">#{alocacao.diaSemana.descricao}</span>
+                                </div>
+
+                                <div class="lista-detalhes">
+                                    <div class="item-detalhe">
+                                        <span>Professor</span>
+                                        <strong>#{alocacao.professorNome}</strong>
+                                    </div>
+                                </div>
+
+                                    <div class="acoes-formulario">
+                                        <p:commandButton value="Abrir diário"
+                                                     action="#{professorBean.abrirAlocacao(alocacao.id)}"
+                                                     process="@this"
+                                                     update=":formProfessor:mensagens :formDiarioProfessor:conteudoDiario"
+                                                     oncomplete="PF('dialogoDiarioProfessor').show()"
+                                                     styleClass="#{professorBean.alocacaoIdSelecionada eq alocacao.id ? 'botao-secundario' : 'botao-neutro'}"/>
+                                    </div>
+                                </article>
+                            </ui:repeat>
+                        </div>
+                    </section>
+            </h:panelGroup>
+        </h:form>
+
+        <p:dialog id="dialogDiario"
+                  widgetVar="dialogoDiarioProfessor"
+                  header="Diário da turma"
+                  modal="true"
+                  appendTo="@(body)"
+                  responsive="true"
+                  width="1100"
+                  closable="true">
+            <h:form id="formDiarioProfessor">
+                <h:panelGroup id="conteudoDiario" rendered="#{professorBean.alocacaoSelecionada ne null}">
+                    <section class="cartao-sistema">
+                        <div class="secao-topo">
+                            <div>
+                                <h2>Diário da turma</h2>
+                                <p>#{professorBean.descricaoAlocacaoSelecionada}</p>
+                            </div>
+                            <span class="etiqueta-secao">A1 e A2</span>
+                        </div>
+
+                        <p class="texto-apoio">Use os botões da linha para salvar só A1, só A2 ou as duas notas juntas.</p>
+
+                        <p:dataTable id="tabelaLancamentos"
+                                     value="#{professorBean.lancamentos}"
+                                     var="linha"
+                                     rowIndexVar="linhaIndex"
+                                     responsiveLayout="scroll"
+                                     rowHover="true"
+                                     styleClass="tabela-custom"
+                                     emptyMessage="Nenhum aluno vinculado a esta turma">
+                            <p:column headerText="Aluno">
+                                <h:outputText value="#{linha.alunoNome}"/>
+                            </p:column>
+                            <p:column headerText="Matrícula">
+                                <h:outputText value="#{linha.matricula}"/>
+                            </p:column>
+                            <p:column headerText="A1" style="width: 120px;">
+                                <h:inputText id="campoA1"
+                                             value="#{linha.a1}"
+                                             styleClass="ui-inputfield"
+                                             style="width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #cfd5dc; border-radius: 12px;">
+                                    <f:convertNumber maxFractionDigits="1" minFractionDigits="0"/>
+                                    <f:passThroughAttribute name="type" value="number"/>
+                                    <f:passThroughAttribute name="min" value="0"/>
+                                    <f:passThroughAttribute name="max" value="10"/>
+                                    <f:passThroughAttribute name="step" value="0.1"/>
+                                    <f:passThroughAttribute name="inputmode" value="decimal"/>
+                                </h:inputText>
+                            </p:column>
+                            <p:column headerText="A2" style="width: 120px;">
+                                <h:inputText id="campoA2"
+                                             value="#{linha.a2}"
+                                             styleClass="ui-inputfield"
+                                             style="width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #cfd5dc; border-radius: 12px;">
+                                    <f:convertNumber maxFractionDigits="1" minFractionDigits="0"/>
+                                    <f:passThroughAttribute name="type" value="number"/>
+                                    <f:passThroughAttribute name="min" value="0"/>
+                                    <f:passThroughAttribute name="max" value="10"/>
+                                    <f:passThroughAttribute name="step" value="0.1"/>
+                                    <f:passThroughAttribute name="inputmode" value="decimal"/>
+                                </h:inputText>
+                            </p:column>
+                            <p:column headerText="Média final">
+                                <h:outputText value="#{empty linha.mediaFinal ? '-' : linha.mediaFinal}"/>
+                            </p:column>
+                            <p:column headerText="Situação">
+                                <h:outputText value="#{empty linha.mediaFinal ? 'Aguardando lançamento' : (linha.mediaFinal ge 6.0 ? 'Aprovado' : 'Reprovado')}"
+                                              styleClass="#{empty linha.mediaFinal ? 'estado-alerta' : (linha.mediaFinal ge 6.0 ? 'estado-positivo' : 'estado-alerta')}"/>
+                            </p:column>
+                            <p:column headerText="Ação" style="width: 220px;">
+                                <div class="acoes-formulario" style="display: grid; width: 100%; gap: 8px;">
+                                    <p:commandButton value="Salvar A1"
+                                                     action="#{professorBean.salvarA1(linha)}"
+                                                     process="@form"
+                                                     update=":formProfessor:mensagens :formDiarioProfessor:conteudoDiario"
+                                                     oncomplete="PF('dialogoDiarioProfessor').show()"
+                                                     styleClass="botao-neutro"
+                                                     style="width: 100%;"/>
+                                    <p:commandButton value="Salvar A2"
+                                                     action="#{professorBean.salvarA2(linha)}"
+                                                     process="@form"
+                                                     update=":formProfessor:mensagens :formDiarioProfessor:conteudoDiario"
+                                                     oncomplete="PF('dialogoDiarioProfessor').show()"
+                                                     styleClass="botao-secundario"
+                                                     style="width: 100%;"/>
+                                    <p:commandButton value="Salvar A1 + A2"
+                                                     action="#{professorBean.salvarNotas(linha)}"
+                                                     process="@form"
+                                                     update=":formProfessor:mensagens :formDiarioProfessor:conteudoDiario"
+                                                     oncomplete="PF('dialogoDiarioProfessor').show()"
+                                                     styleClass="botao-primario"
+                                                     style="width: 100%;"/>
+                                </div>
+                            </p:column>
+                        </p:dataTable>
+                    </section>
+                </h:panelGroup>
+            </h:form>
+        </p:dialog>
+    </ui:define>
+</ui:composition>

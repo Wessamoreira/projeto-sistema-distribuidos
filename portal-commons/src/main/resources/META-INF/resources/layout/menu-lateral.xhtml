@@ -1,0 +1,58 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="jakarta.faces.facelets">
+
+    <div class="menu-cartao">
+        <div>
+            <div class="menu-marca">
+                <span class="menu-kicker">Navegação</span>
+                <h2>#{menuAtivo eq 'administrativo' ? 'Administrativo' : menuAtivo eq 'professor' ? 'Professor' : 'Aluno'}</h2>
+                <p>Menu contextual do portal autenticado.</p>
+            </div>
+
+            <div class="menu-links">
+                <ui:fragment rendered="#{menuAtivo eq 'administrativo'}">
+                    <p:button value="Visão geral"
+                              href="http://localhost:8082/administrativo.xhtml"
+                              icon="pi pi-home"
+                              styleClass="menu-atalho #{subMenuAtivo eq 'visao-geral' ? 'ativo' : ''}"/>
+
+                    <p:button value="Alunos"
+                              href="http://localhost:8082/administrativo-alunos.xhtml"
+                              icon="pi pi-users"
+                              styleClass="menu-atalho #{subMenuAtivo eq 'alunos' ? 'ativo' : ''}"/>
+
+                    <p:button value="Professores"
+                              href="http://localhost:8082/administrativo-professores.xhtml"
+                              icon="pi pi-id-card"
+                              styleClass="menu-atalho #{subMenuAtivo eq 'professores' ? 'ativo' : ''}"/>
+
+                    <p:button value="Acessos"
+                              href="http://localhost:8082/administrativo-acessos.xhtml"
+                              icon="pi pi-key"
+                              styleClass="menu-atalho #{subMenuAtivo eq 'acessos' ? 'ativo' : ''}"/>
+                </ui:fragment>
+
+                <ui:fragment rendered="#{menuAtivo eq 'professor'}">
+                    <p:button value="Lançamento de notas"
+                              href="http://localhost:8080/professor.xhtml"
+                              icon="pi pi-book"
+                              styleClass="menu-atalho ativo"/>
+                </ui:fragment>
+
+                <ui:fragment rendered="#{menuAtivo eq 'aluno'}">
+                    <p:button value="Meu boletim"
+                              href="http://localhost:8081/aluno.xhtml"
+                              icon="pi pi-user"
+                              styleClass="menu-atalho ativo"/>
+                </ui:fragment>
+            </div>
+        </div>
+
+        <div class="menu-rodape">
+            <span class="menu-rodape-titulo">Sessão ativa</span>
+            <p>O portal mantém a sessão do usuário ativa para navegação segura entre as funcionalidades.</p>
+        </div>
+    </div>
+</ui:composition>

@@ -1,0 +1,31 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="jakarta.faces.facelets">
+
+    <div class="atalhos-contexto">
+        <p:button value="Visão geral"
+                  href="http://localhost:8082/administrativo.xhtml"
+                  icon="pi pi-home"
+                  styleClass="atalho-contexto #{subMenuAtivo eq 'visao-geral' ? 'ativo' : ''}"/>
+
+        <p:button value="Alunos"
+                  href="http://localhost:8082/administrativo-alunos.xhtml"
+                  icon="pi pi-users"
+                  styleClass="atalho-contexto #{subMenuAtivo eq 'alunos' ? 'ativo' : ''}"/>
+
+        <p:button value="Professores"
+                  href="http://localhost:8082/administrativo-professores.xhtml"
+                  icon="pi pi-id-card"
+                  styleClass="atalho-contexto #{subMenuAtivo eq 'professores' ? 'ativo' : ''}"/>
+
+        <p:button value="Acadêmico"
+                  href="http://localhost:8082/administrativo-academico.xhtml"
+                  icon="pi pi-calendar"
+                  styleClass="atalho-contexto #{subMenuAtivo eq 'academico' ? 'ativo' : ''}"/>
+
+        <p:button value="Acessos"
+                  href="http://localhost:8082/administrativo-acessos.xhtml"
+                  icon="pi pi-key"
+                  styleClass="atalho-contexto #{subMenuAtivo eq 'acessos' ? 'ativo' : ''}"/>
+    </div>
+</ui:composition>

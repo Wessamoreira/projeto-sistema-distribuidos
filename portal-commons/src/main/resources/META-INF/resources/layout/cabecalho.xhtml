@@ -1,0 +1,36 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="jakarta.faces.facelets">
+
+    <h:form id="formCabecalho">
+        <p:toolbar styleClass="topo-toolbar">
+            <p:toolbarGroup>
+                <h:outputLink value="http://localhost:8083/acesso.xhtml" styleClass="marca-link">
+                    <div class="marca-topo">
+                        <span class="marca-pequena">Portal Acadêmico</span>
+                        <span class="marca-grande">Ambiente acadêmico integrado</span>
+                    </div>
+                </h:outputLink>
+            </p:toolbarGroup>
+
+            <p:toolbarGroup align="right">
+                <div class="topo-acoes">
+                    <ui:fragment rendered="#{controleAcessoBean.autenticado and menuAtivo ne 'acesso'}">
+                        <span class="topo-chip">#{controleAcessoBean.loginUsuario}</span>
+                        <span class="topo-chip topo-chip-claro">#{controleAcessoBean.perfilUsuario}</span>
+                        <p:commandButton value="Sair"
+                                         action="#{controleAcessoBean.logout}"
+                                         ajax="false"
+                                         immediate="true"
+                                         styleClass="botao-sair"/>
+                    </ui:fragment>
+
+                    <ui:fragment rendered="#{not controleAcessoBean.autenticado or menuAtivo eq 'acesso'}">
+                        <span class="topo-chip topo-chip-claro">Entrada principal</span>
+                    </ui:fragment>
+                </div>
+            </p:toolbarGroup>
+        </p:toolbar>
+    </h:form>
+</ui:composition>

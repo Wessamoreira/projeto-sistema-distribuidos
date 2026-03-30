@@ -1,0 +1,243 @@
+<ui:composition template="/layout/modelo-base.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="jakarta.faces.facelets">
+
+    <f:metadata>
+        <f:viewAction action="#{controleAcessoBean.garantirAdministrador}"/>
+    </f:metadata>
+
+    <ui:param name="tituloDocumento" value="Portal Administrativo - Acadêmico"/>
+    <ui:param name="tituloPagina" value="Gestão Acadêmica"/>
+    <ui:param name="rotuloPagina" value="Administrativo"/>
+    <ui:param name="subtituloPagina" value="Defina turmas, matérias e a agenda semanal. Aqui nasce o que o professor e o aluno enxergam depois."/>
+    <ui:param name="resumoPagina" value="Grade acadêmica"/>
+    <ui:param name="menuAtivo" value="administrativo"/>
+    <ui:param name="temaPagina" value="tema-administrativo"/>
+    <ui:param name="subMenuAtivo" value="academico"/>
+
+    <ui:define name="migalhas">
+        <div class="migalhas-cartao trilha-migalhas">
+            <a href="http://localhost:8083/acesso.xhtml">Portais</a>
+            <span class="separador">/</span>
+            <a href="http://localhost:8082/administrativo.xhtml">Administrativo</a>
+            <span class="separador">/</span>
+            <span class="item-atual">Acadêmico</span>
+        </div>
+    </ui:define>
+
+    <ui:define name="conteudo">
+        <h:form id="formAdministrativoAcademico">
+            <p:growl id="mensagens" showDetail="true" life="5000"/>
+            <ui:include src="/componentes/navegacao-administrativa.xhtml"/>
+
+            <div class="grade-conteudo grade-tripla">
+                <section class="cartao-sistema">
+                    <div class="secao-topo">
+                        <div>
+                            <h2>Nova turma</h2>
+                            <p>Crie a turma que vai concentrar alunos e grade semanal.</p>
+                        </div>
+                        <span class="etiqueta-secao">Turma</span>
+                    </div>
+
+                    <div class="grade-formulario">
+                        <div class="campo-bloco">
+                            <label>Nome</label>
+                            <p:inputText value="#{administrativoBean.nomeTurma}" placeholder="Ex.: Turma X"/>
+                        </div>
+                        <div class="campo-bloco">
+                            <label>Curso</label>
+                            <p:inputText value="#{administrativoBean.cursoTurma}" placeholder="Ex.: Engenharia de Software"/>
+                        </div>
+                        <div class="campo-bloco">
+                            <label>Período</label>
+                            <p:inputText value="#{administrativoBean.periodoTurma}" placeholder="Ex.: 4º período"/>
+                        </div>
+                    </div>
+
+                    <div class="acoes-formulario">
+                        <p:commandButton value="Cadastrar turma"
+                                         action="#{administrativoBean.cadastrarTurma}"
+                                         process="@form"
+                                         update="@form"
+                                         styleClass="botao-primario"/>
+                    </div>
+                </section>
+
+                <section class="cartao-sistema">
+                    <div class="secao-topo">
+                        <div>
+                            <h2>Nova matéria</h2>
+                            <p>Cadastre a disciplina que fará parte da grade das turmas.</p>
+                        </div>
+                        <span class="etiqueta-secao">Matéria</span>
+                    </div>
+
+                    <div class="grade-formulario">
+                        <div class="campo-bloco">
+                            <label>Nome</label>
+                            <p:inputText value="#{administrativoBean.nomeMateria}" placeholder="Ex.: Dados Distribuídos"/>
+                        </div>
+                        <div class="campo-bloco">
+                            <label>Código</label>
+                            <p:inputText value="#{administrativoBean.codigoMateria}" placeholder="DDS-01"/>
+                        </div>
+                        <div class="campo-bloco">
+                            <label>Descrição</label>
+                            <p:inputText value="#{administrativoBean.descricaoMateria}" placeholder="Descrição breve da matéria"/>
+                        </div>
+                        <div class="campo-bloco">
+                            <label>Carga horária</label>
+                            <p:inputNumber value="#{administrativoBean.cargaHorariaMateria}" decimalPlaces="0" minValue="1"/>
+                        </div>
+                    </div>
+
+                    <div class="acoes-formulario">
+                        <p:commandButton value="Cadastrar matéria"
+                                         action="#{administrativoBean.cadastrarMateria}"
+                                         process="@form"
+                                         update="@form"
+                                         styleClass="botao-secundario"/>
+                    </div>
+                </section>
+
+                <section class="cartao-sistema cartao-destaque">
+                    <div class="secao-topo">
+                        <div>
+                            <h2>Nova alocação</h2>
+                            <p>Defina professor, turma, matéria e dia. Um professor não pode repetir o mesmo dia.</p>
+                        </div>
+                        <span class="etiqueta-secao">Agenda</span>
+                    </div>
+
+                    <div class="grade-formulario">
+                        <div class="campo-bloco">
+                            <label>Turma</label>
+                            <p:selectOneMenu value="#{administrativoBean.turmaIdAlocacao}" filter="true" filterMatchMode="contains">
+                                <f:selectItem itemLabel="Selecione a turma" itemValue="#{null}" noSelectionOption="true"/>
+                                <f:selectItems value="#{administrativoBean.turmas}" var="turma"
+                                               itemLabel="#{turma.nome} - #{turma.curso}"
+                                               itemValue="#{turma.id}"/>
+                            </p:selectOneMenu>
+                        </div>
+                        <div class="campo-bloco">
+                            <label>Matéria</label>
+                            <p:selectOneMenu value="#{administrativoBean.materiaIdAlocacao}" filter="true" filterMatchMode="contains">
+                                <f:selectItem itemLabel="Selecione a matéria" itemValue="#{null}" noSelectionOption="true"/>
+                                <f:selectItems value="#{administrativoBean.materias}" var="materia"
+                                               itemLabel="#{materia.nome}"
+                                               itemValue="#{materia.id}"/>
+                            </p:selectOneMenu>
+                        </div>
+                        <div class="campo-bloco">
+                            <label>Professor</label>
+                            <p:selectOneMenu value="#{administrativoBean.professorIdAlocacao}" filter="true" filterMatchMode="contains">
+                                <f:selectItem itemLabel="Selecione o professor" itemValue="#{null}" noSelectionOption="true"/>
+                                <f:selectItems value="#{administrativoBean.professores}" var="professor"
+                                               itemLabel="#{professor.nome} - #{professor.areaAtuacao}"
+                                               itemValue="#{professor.id}"/>
+                            </p:selectOneMenu>
+                        </div>
+                        <div class="campo-bloco">
+                            <label>Dia da semana</label>
+                            <p:selectOneMenu value="#{administrativoBean.diaSemanaAlocacao}">
+                                <f:selectItem itemLabel="Selecione o dia" itemValue="#{null}" noSelectionOption="true"/>
+                                <f:selectItems value="#{administrativoBean.diasSemanaDisponiveis}" var="dia"
+                                               itemLabel="#{dia.descricao}" itemValue="#{dia}"/>
+                            </p:selectOneMenu>
+                        </div>
+                    </div>
+
+                    <div class="acoes-formulario">
+                        <p:commandButton value="Cadastrar alocação"
+                                         action="#{administrativoBean.cadastrarAlocacao}"
+                                         process="@form"
+                                         update="@form"
+                                         styleClass="botao-neutro"/>
+                    </div>
+                </section>
+            </div>
+
+            <section class="cartao-sistema">
+                <div class="secao-topo">
+                    <div>
+                        <h2>Turmas cadastradas</h2>
+                        <p>Base usada no cadastro de alunos e nas alocações semanais.</p>
+                    </div>
+                    <span class="etiqueta-secao">Consulta</span>
+                </div>
+
+                <p:dataTable value="#{administrativoBean.turmas}" var="turma" rows="6" paginator="true"
+                             responsiveLayout="scroll" rowHover="true" styleClass="tabela-custom"
+                             emptyMessage="Nenhuma turma cadastrada">
+                    <p:column headerText="Turma">
+                        <h:outputText value="#{turma.nome}"/>
+                    </p:column>
+                    <p:column headerText="Curso">
+                        <h:outputText value="#{turma.curso}"/>
+                    </p:column>
+                    <p:column headerText="Período">
+                        <h:outputText value="#{turma.periodo}"/>
+                    </p:column>
+                </p:dataTable>
+            </section>
+
+            <section class="cartao-sistema">
+                    <div class="secao-topo">
+                        <div>
+                            <h2>Matérias cadastradas</h2>
+                            <p>Disciplinas disponíveis para composição da grade acadêmica.</p>
+                        </div>
+                        <span class="etiqueta-secao">Consulta</span>
+                </div>
+
+                <p:dataTable value="#{administrativoBean.materias}" var="materia" rows="6" paginator="true"
+                             responsiveLayout="scroll" rowHover="true" styleClass="tabela-custom"
+                             emptyMessage="Nenhuma matéria cadastrada">
+                    <p:column headerText="Matéria">
+                        <h:outputText value="#{materia.nome}"/>
+                    </p:column>
+                    <p:column headerText="Código">
+                        <h:outputText value="#{materia.codigo}"/>
+                    </p:column>
+                    <p:column headerText="Carga horária">
+                        <h:outputText value="#{materia.cargaHoraria}"/>
+                    </p:column>
+                    <p:column headerText="Descrição">
+                        <h:outputText value="#{materia.descricao}"/>
+                    </p:column>
+                </p:dataTable>
+            </section>
+
+            <section class="cartao-sistema">
+                    <div class="secao-topo">
+                        <div>
+                            <h2>Agenda acadêmica</h2>
+                            <p>Estas alocações definem a grade que será exibida para professores e alunos.</p>
+                        </div>
+                        <span class="etiqueta-secao">Grade</span>
+                </div>
+
+                <p:dataTable value="#{administrativoBean.alocacoes}" var="alocacao" rows="8" paginator="true"
+                             responsiveLayout="scroll" rowHover="true" styleClass="tabela-custom"
+                             emptyMessage="Nenhuma alocação cadastrada">
+                    <p:column headerText="Turma">
+                        <h:outputText value="#{alocacao.turmaNome}"/>
+                    </p:column>
+                    <p:column headerText="Dia">
+                        <h:outputText value="#{alocacao.diaSemana.descricao}"/>
+                    </p:column>
+                    <p:column headerText="Matéria">
+                        <h:outputText value="#{alocacao.materiaNome}"/>
+                    </p:column>
+                    <p:column headerText="Professor">
+                        <h:outputText value="#{alocacao.professorNome}"/>
+                    </p:column>
+                </p:dataTable>
+            </section>
+        </h:form>
+    </ui:define>
+</ui:composition>
